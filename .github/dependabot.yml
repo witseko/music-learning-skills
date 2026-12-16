@@ -9,6 +9,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: pip
     directories:
+      - /skills/bass-guitar-to-tabs
       - /skills/guitar-solo-to-tabs
       - /skills/harmonica-solo-to-tabs
       - /skills/piano-performance-to-midi/scripts

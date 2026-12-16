@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bass Guitar to Tabs"
+  short_description: "Write bass tabs, MIDI and slow listen-and-repeat tracks"
+  default_prompt: "Use $bass-guitar-to-tabs to transcribe this bass line and make printable tabs and a 60 BPM MP3 with a pause after each phrase."

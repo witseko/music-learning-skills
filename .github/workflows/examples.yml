@@ -33,6 +33,25 @@ jobs:
           test -s build/repeat.wav
           test -s build/practice.mid
           test "$(grep -c '^\[CHAPTER\]' build/chapters.txt)" = 3
+      - name: Render bass tabs and check open E and low B
+        working-directory: skills/bass-guitar-to-tabs
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --only-binary=:all: -r requirements.txt
+          python scripts/render.py examples/groove.txt --source-bpm 120 --out build
+          python scripts/render.py examples/low-b.txt --tuning B0 E1 A1 D2 G2 --source-bpm 120 --out build/five
+          for folder in build build/five
+          do
+            test -s "$folder/tabs.pdf"
+            test -s "$folder/practice.mid"
+            ffmpeg -loglevel error -nostdin -n -i "$folder/demo.wav" -ar 16000 -ac 1 "$folder/clip.wav"
+            python scripts/peaks.py "$folder/clip.wav" > "$folder/peaks.tsv"
+          done
+          grep -q '^0.20[[:space:]]E1 41Hz' build/peaks.tsv
+          grep -q '^0.20[[:space:]]B0 31Hz' build/five/peaks.tsv
+          ffmpeg -loglevel error -nostdin -n -i build/repeat.wav -f ffmetadata -i build/chapters.txt -map_metadata 1 -map_chapters 1 -c:a libmp3lame -b:a 128k build/repeat.mp3
+          test "$(ffprobe -v error -show_entries chapter=start_time -of csv=p=0 build/repeat.mp3 | grep -c '[0-9]')" = 3
       - name: Render guitar tabs and audio
         working-directory: skills/guitar-solo-to-tabs
         run: |

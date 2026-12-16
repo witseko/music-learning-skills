@@ -4,6 +4,7 @@ Turn a recording into music you can practice with Codex or Claude Code.
 
 | I want to learn | What I get |
 | --- | --- |
+| [A bass line](skills/bass-guitar-to-tabs/SKILL.md) | Four-, five- or six-string tabs with slides and muted notes, MIDI, and a slow MP3 with pauses |
 | [A guitar solo](skills/guitar-solo-to-tabs/SKILL.md) | Six-string tabs with bends and slides, MIDI, and a slow MP3 with time to play along |
 | [A harmonica solo](skills/harmonica-solo-to-tabs/SKILL.md) | A suggested harmonica key, tabs with bends, and an MP3 that pauses so I can play each phrase back |
 | [A piano piece](skills/piano-performance-to-midi/SKILL.md) | Separate left and right hand MIDI tracks, a slow version, and optional sheet music |
@@ -19,6 +20,10 @@ npx skills add witseko/music-learning-skills
 Open a new chat. Attach a recording or paste a video link with the start and end times. If the agent cannot hear the video, attach the clip instead.
 
 ## Try it
+
+**Bass guitar**
+
+> Use $bass-guitar-to-tabs for the first verse. I play a four-string bass in standard tuning. Show the muted notes and give me a 60 BPM MP3 with pauses to repeat each phrase.
 
 **Guitar**
 
