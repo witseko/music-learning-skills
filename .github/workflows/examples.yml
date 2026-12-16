@@ -1,0 +1,47 @@
+name: Examples
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install audio and score tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg lilypond
+      - name: Render harmonica tabs and audio
+        working-directory: skills/harmonica-solo-to-tabs
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --only-binary=:all: -r requirements.txt
+          python scripts/render.py examples/echo.txt --key A --source-bpm 90 --out build
+          ffmpeg -loglevel error -nostdin -n -i build/repeat.wav -f ffmetadata -i build/chapters.txt -map_metadata 1 -map_chapters 1 -c:a libmp3lame -b:a 128k build/repeat.mp3
+          ffmpeg -loglevel error -nostdin -n -i build/demo.wav -ar 16000 -ac 1 build/clip.wav
+          python scripts/peaks.py build/clip.wav > build/peaks.tsv
+          test -s build/peaks.tsv
+          test -s build/tabs.pdf
+          test -s build/repeat.wav
+          test -s build/practice.mid
+          test "$(grep -c '^\[CHAPTER\]' build/chapters.txt)" = 3
+      - name: Render piano MIDI and notation
+        working-directory: skills/piano-performance-to-midi
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --only-binary=:all: -r scripts/requirements.txt
+          python scripts/transcribe.py --help
+          python scripts/practice.py examples/notes.tsv examples/beats.txt --key C --out build
+          python scripts/sheet.py build/practice.mid --title Echo --out build/echo.ly
+          test -s build/performance.mid
+          lilypond -o build/echo build/echo.ly
+          test -s build/echo.pdf

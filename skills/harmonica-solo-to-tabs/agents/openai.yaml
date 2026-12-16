@@ -1,0 +1,4 @@
+interface:
+  display_name: "Harmonica Solo to Tabs"
+  short_description: "Find the harp key, write tabs and make repeat tracks"
+  default_prompt: "Use $harmonica-solo-to-tabs to identify the key, make printable tabs and a 60 BPM listen-and-repeat MP3."

@@ -1,0 +1,15 @@
+name: Suggest a feature
+description: Describe a music practice task you want to make easier.
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: What are you trying to learn?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What would a useful result look like?
+    validations:
+      required: true

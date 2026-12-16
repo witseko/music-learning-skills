@@ -1,0 +1,41 @@
+# Music Learning Skills
+
+Turn a recording into music you can practice with Codex or Claude Code.
+
+| I want to learn | What I get |
+| --- | --- |
+| [A harmonica solo](skills/harmonica-solo-to-tabs/SKILL.md) | A suggested harmonica key, tabs with bends, and an MP3 that pauses so I can play each phrase back |
+| [A piano piece](skills/piano-performance-to-midi/SKILL.md) | Separate left and right hand MIDI tracks, a slow version, and optional sheet music |
+
+## Install
+
+Run this in a terminal with [Node.js](https://nodejs.org/) installed. Pick your skill and your app when prompted.
+
+```sh
+npx skills add witseko/music-learning-skills
+```
+
+Open a new chat. Attach a recording or paste a video link with the start and end times. If the agent cannot hear the video, attach the clip instead.
+
+## Try it
+
+**Harmonica**
+
+> Use $harmonica-solo-to-tabs for 2:30 to 3:30. Which harmonica do I need? Give me printable tabs and a 60 BPM MP3 with a pause after each phrase.
+
+**Piano**
+
+> Use $piano-performance-to-midi on this recording. Make one MIDI at the original tempo and another at 60 BPM so I can practice each hand separately.
+
+**No recording handy?** Ask the agent to run the included example for either skill.
+
+## What you need
+
+The scripts use Python 3.12. FFmpeg handles audio conversion and MP3 export. Piano audio recognition needs a compatible local ONNX model. Piano sheet music needs LilyPond. The examples work without a model.
+
+The scripts process files locally. Check your agent's privacy settings before attaching recordings. Listen for missed notes, especially in a full band mix.
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [MIT license](LICENSE)
+
+[![Examples](https://github.com/witseko/music-learning-skills/actions/workflows/examples.yml/badge.svg)](https://github.com/witseko/music-learning-skills/actions/workflows/examples.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Piano Performance to MIDI"
+  short_description: "Make two-hand practice MIDI and printable piano scores"
+  default_prompt: "Use $piano-performance-to-midi to make separate hand tracks at 60 BPM and at the recorded tempo."
