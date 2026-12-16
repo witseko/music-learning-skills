@@ -4,6 +4,7 @@ Turn a recording into music you can practice with Codex or Claude Code.
 
 | I want to learn | What I get |
 | --- | --- |
+| [A guitar solo](skills/guitar-solo-to-tabs/SKILL.md) | Six-string tabs with bends and slides, MIDI, and a slow MP3 with time to play along |
 | [A harmonica solo](skills/harmonica-solo-to-tabs/SKILL.md) | A suggested harmonica key, tabs with bends, and an MP3 that pauses so I can play each phrase back |
 | [A piano piece](skills/piano-performance-to-midi/SKILL.md) | Separate left and right hand MIDI tracks, a slow version, and optional sheet music |
 
@@ -19,6 +20,10 @@ Open a new chat. Attach a recording or paste a video link with the start and end
 
 ## Try it
 
+**Guitar**
+
+> Use $guitar-solo-to-tabs for the first 30 seconds. Show me where to play it in standard tuning. Make a slow MP3 and leave time for me to repeat each phrase.
+
 **Harmonica**
 
 > Use $harmonica-solo-to-tabs for 2:30 to 3:30. Which harmonica do I need? Give me printable tabs and a 60 BPM MP3 with a pause after each phrase.
@@ -27,7 +32,7 @@ Open a new chat. Attach a recording or paste a video link with the start and end
 
 > Use $piano-performance-to-midi on this recording. Make one MIDI at the original tempo and another at 60 BPM so I can practice each hand separately.
 
-**No recording handy?** Ask the agent to run the included example for either skill.
+**No recording handy?** Ask the agent to run the included example for any skill.
 
 ## What you need
 

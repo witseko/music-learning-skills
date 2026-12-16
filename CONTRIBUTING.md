@@ -6,6 +6,8 @@ Each folder in [skills](skills) is independently installable. Keep instructions 
 
 There is no build step. Use Python 3.12 in a separate virtual environment for each skill. Follow the [example workflow](.github/workflows/examples.yml) to run the same checks locally. Use a fresh output directory each time.
 
+For guitar changes, [check the tabs](skills/guitar-solo-to-tabs/SKILL.md#render-and-check) and listen to the slides and double stops. Keep the identical peaks.py scripts in the two independently installed tab skills in sync.
+
 For harmonica changes, [encode the MP3](skills/harmonica-solo-to-tabs/SKILL.md#write-and-render). Listen for smooth bends and space after each phrase. For piano changes, [check the score](skills/piano-performance-to-midi/SKILL.md#sheet-music) and confirm both hands play correctly.
 
 Keep commits short and imperative. Update the [changelog](CHANGELOG.md) for user-visible changes. If you change a skill name, update its folder, metadata, prompts and links together.

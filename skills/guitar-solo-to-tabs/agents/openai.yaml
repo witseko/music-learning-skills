@@ -1,0 +1,4 @@
+interface:
+  display_name: "Guitar Solo to Tabs"
+  short_description: "Write six-string tabs and slow guitar practice tracks"
+  default_prompt: "Use $guitar-solo-to-tabs to make playable guitar tabs and a 60 BPM MP3 with a pause after each phrase."

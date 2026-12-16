@@ -33,6 +33,18 @@ jobs:
           test -s build/repeat.wav
           test -s build/practice.mid
           test "$(grep -c '^\[CHAPTER\]' build/chapters.txt)" = 3
+      - name: Render guitar tabs and audio
+        working-directory: skills/guitar-solo-to-tabs
+        run: |
+          cmp scripts/peaks.py ../harmonica-solo-to-tabs/scripts/peaks.py
+          python -m venv .venv
+          . .venv/bin/activate
+          python -m pip install --only-binary=:all: -r requirements.txt
+          python scripts/render.py examples/answer.txt --source-bpm 90 --out build
+          ffmpeg -loglevel error -nostdin -n -i build/repeat.wav -f ffmetadata -i build/chapters.txt -map_metadata 1 -map_chapters 1 -c:a libmp3lame -b:a 128k build/repeat.mp3
+          test -s build/tabs.pdf
+          test -s build/practice.mid
+          test "$(grep -c '^\[CHAPTER\]' build/chapters.txt)" = 3
       - name: Render piano MIDI and notation
         working-directory: skills/piano-performance-to-midi
         run: |

@@ -17,7 +17,7 @@ body:
     id: skill
     attributes:
       label: Affected part
-      options: [Harmonica, Piano, Installation]
+      options: [Guitar, Harmonica, Piano, Installation]
     validations:
       required: true
   - type: textarea
