@@ -3,8 +3,12 @@
 import argparse
 import csv
 import logging
+import os
 from bisect import bisect_left, bisect_right
 from pathlib import Path
+
+# ONNX Runtime initializes telemetry during import.
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 
 import numpy as np
 import onnxruntime as ort

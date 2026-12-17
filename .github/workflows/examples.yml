@@ -11,8 +11,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: "0.13.12"
+          require-checksums: true
           python-version: "3.12"
       - name: Install audio and score tools
         run: |
@@ -21,13 +23,10 @@ jobs:
       - name: Render harmonica tabs and audio
         working-directory: skills/harmonica-solo-to-tabs
         run: |
-          python -m venv .venv
-          . .venv/bin/activate
-          python -m pip install --only-binary=:all: -r requirements.txt
-          python scripts/render.py examples/echo.txt --key A --source-bpm 90 --out build
+          uv run --locked --isolated python scripts/render.py examples/echo.txt --key A --source-bpm 90 --out build
           ffmpeg -loglevel error -nostdin -n -i build/repeat.wav -f ffmetadata -i build/chapters.txt -map_metadata 1 -map_chapters 1 -c:a libmp3lame -b:a 128k build/repeat.mp3
           ffmpeg -loglevel error -nostdin -n -i build/demo.wav -ar 16000 -ac 1 build/clip.wav
-          python scripts/peaks.py build/clip.wav > build/peaks.tsv
+          uv run --locked --isolated python scripts/peaks.py build/clip.wav > build/peaks.tsv
           test -s build/peaks.tsv
           test -s build/tabs.pdf
           test -s build/repeat.wav
@@ -36,17 +35,14 @@ jobs:
       - name: Render bass tabs and check open E and low B
         working-directory: skills/bass-guitar-to-tabs
         run: |
-          python -m venv .venv
-          . .venv/bin/activate
-          python -m pip install --only-binary=:all: -r requirements.txt
-          python scripts/render.py examples/groove.txt --source-bpm 120 --out build
-          python scripts/render.py examples/low-b.txt --tuning B0 E1 A1 D2 G2 --source-bpm 120 --out build/five
+          uv run --locked --isolated python scripts/render.py examples/groove.txt --source-bpm 120 --out build
+          uv run --locked --isolated python scripts/render.py examples/low-b.txt --tuning B0 E1 A1 D2 G2 --source-bpm 120 --out build/five
           for folder in build build/five
           do
             test -s "$folder/tabs.pdf"
             test -s "$folder/practice.mid"
             ffmpeg -loglevel error -nostdin -n -i "$folder/demo.wav" -ar 16000 -ac 1 "$folder/clip.wav"
-            python scripts/peaks.py "$folder/clip.wav" > "$folder/peaks.tsv"
+            uv run --locked --isolated python scripts/peaks.py "$folder/clip.wav" > "$folder/peaks.tsv"
           done
           grep -q '^0.20[[:space:]]E1 41Hz' build/peaks.tsv
           grep -q '^0.20[[:space:]]B0 31Hz' build/five/peaks.tsv
@@ -56,10 +52,10 @@ jobs:
         working-directory: skills/guitar-solo-to-tabs
         run: |
           cmp scripts/peaks.py ../harmonica-solo-to-tabs/scripts/peaks.py
-          python -m venv .venv
-          . .venv/bin/activate
-          python -m pip install --only-binary=:all: -r requirements.txt
-          python scripts/render.py examples/answer.txt --source-bpm 90 --out build
+          uv run --locked --isolated python scripts/render.py examples/answer.txt --source-bpm 90 --out build
+          ffmpeg -loglevel error -nostdin -n -i build/demo.wav -ar 16000 -ac 1 build/clip.wav
+          uv run --locked --isolated python scripts/peaks.py build/clip.wav > build/peaks.tsv
+          test -s build/peaks.tsv
           ffmpeg -loglevel error -nostdin -n -i build/repeat.wav -f ffmetadata -i build/chapters.txt -map_metadata 1 -map_chapters 1 -c:a libmp3lame -b:a 128k build/repeat.mp3
           test -s build/tabs.pdf
           test -s build/practice.mid
@@ -67,12 +63,19 @@ jobs:
       - name: Render piano MIDI and notation
         working-directory: skills/piano-performance-to-midi
         run: |
-          python -m venv .venv
-          . .venv/bin/activate
-          python -m pip install --only-binary=:all: -r scripts/requirements.txt
-          python scripts/transcribe.py --help
-          python scripts/practice.py examples/notes.tsv examples/beats.txt --key C --out build
-          python scripts/sheet.py build/practice.mid --title Echo --out build/echo.ly
+          uv run --locked --isolated python scripts/practice.py examples/notes.tsv examples/beats.txt --key C --out build
+          uv run --locked --isolated python scripts/sheet.py build/practice.mid --title Echo --out build/echo.ly
           test -s build/performance.mid
           lilypond -o build/echo build/echo.ly
           test -s build/echo.pdf
+      - name: Check optional piano transcription dependencies
+        working-directory: skills/piano-performance-to-midi
+        run: |
+          uv run --locked --isolated python - <<'PY'
+          from importlib.util import find_spec
+
+          for module in ("onnxruntime", "scipy"):
+              if find_spec(module) is not None:
+                  raise SystemExit(f"{module} should only be installed for transcription")
+          PY
+          uv run --locked --isolated --extra transcribe python scripts/transcribe.py --help
