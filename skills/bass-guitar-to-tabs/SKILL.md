@@ -8,18 +8,18 @@ license: MIT
 
 Follow the requested recording and use the player's language. Preserve the groove, including rests and short muted notes. For a practice track from an earlier transcription, keep the reviewed fingering, timing and phrase order.
 
+Work in a fresh private directory outside the skill. Set `SKILL` to the absolute folder containing this file. Use uv for the Python scripts and FFmpeg for audio conversion. For a bundled exercise or reviewed tabs, skip to [Render and check](#render-and-check).
+
 ## Listen for the bass
 
 Prefer local audio. For a link, verify the performer, version and duration. If the host can capture computer audio, record only the intended playback at normal speed with a few seconds on either side. Preserve volume and mute settings, skip ads and stop after the excerpt. If the sound is unavailable, ask for a clip.
 
-Use a fresh private working directory outside the skill. Set SKILL to the absolute folder containing this file. SOURCE is a local recording. START and LENGTH are in seconds. Use START=0 for a trimmed clip.
+Set `SOURCE` to the local file and `START` and `LENGTH` in seconds. Use zero for `START` on an already trimmed clip.
 
 ```sh
-python3.12 -m venv .venv
-. .venv/bin/activate
-python -m pip install --only-binary=:all: -r "$SKILL/requirements.txt"
 ffmpeg -nostdin -n -ss "$START" -i "$SOURCE" -t "$LENGTH" -map 0:a:0 -ac 1 -ar 16000 -c:a pcm_s16le clip.wav
-python "$SKILL/scripts/peaks.py" clip.wav > peaks.tsv
+uv run --project "$SKILL" --locked --isolated --python 3.12 \
+  python -B "$SKILL/scripts/peaks.py" clip.wav > peaks.tsv
 ```
 
 [peaks.py](scripts/peaks.py) reports frequencies from 19 to 1200 Hz in overlapping 250 ms windows every 50 ms. Add the clip offset to get source timestamps. Use the original audio to locate attacks and releases. Short notes can blend in the frequency view.
@@ -60,7 +60,8 @@ Write movements as one attack followed by a held target. A bend followed by a re
 Run the four-string example below or substitute the reviewed file and measured tempo. For the [five-string exercise](examples/low-b.txt), replace the file and add `--tuning B0 E1 A1 D2 G2`. For other tunings spell accidentals with sharps. Use a new folder for each run.
 
 ```sh
-python "$SKILL/scripts/render.py" "$SKILL/examples/groove.txt" --source-bpm 120 --bpm 60 --out take-01
+uv run --project "$SKILL" --locked --isolated --python 3.12 \
+  python -B "$SKILL/scripts/render.py" "$SKILL/examples/groove.txt" --source-bpm 120 --bpm 60 --out take-01
 cd take-01
 ffmpeg -nostdin -n -i repeat.wav -f ffmetadata -i chapters.txt -map_metadata 1 -map_chapters 1 -c:a libmp3lame -b:a 128k repeat.mp3
 ffmpeg -nostdin -n -i demo.wav -c:a libmp3lame -b:a 128k demo.mp3

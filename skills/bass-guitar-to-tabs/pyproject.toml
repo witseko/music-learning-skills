@@ -1,0 +1,13 @@
+[project]
+name = "bass-guitar-to-tabs"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "mido==1.3.3",
+    "numpy==2.5.5",
+    "reportlab==5.1.3",
+]
+
+[tool.uv]
+package = false
+no-build = true

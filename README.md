@@ -11,7 +11,7 @@ Turn a recording into music you can practice with Codex or Claude Code.
 
 ## Install
 
-Run this in a terminal with [Node.js](https://nodejs.org/) installed. Pick your skill and your app when prompted.
+Install [Node.js](https://nodejs.org/) for the installer and [uv](https://docs.astral.sh/uv/getting-started/installation/) for the Python scripts. Run this in a terminal and pick your skill and your app when prompted.
 
 ```sh
 npx skills add witseko/music-learning-skills
@@ -41,7 +41,11 @@ Open a new chat. Attach a recording or paste a video link with the start and end
 
 ## What you need
 
-The scripts use Python 3.12. FFmpeg handles audio conversion and MP3 export. Piano audio recognition needs a compatible local ONNX model. Piano sheet music needs LilyPond. The examples work without a model.
+Each skill includes its own Python dependency list and lockfile. On the first run, uv can download Python 3.12 and the packages for that skill. The example commands run in temporary environments.
+
+- Use FFmpeg for audio conversion and MP3 export.
+- Piano audio recognition needs a compatible local ONNX model. Only the transcription command installs ONNX Runtime and SciPy.
+- Use LilyPond for piano sheet music and Poppler's `pdftoppm` to preview pages. All examples work without a model.
 
 The scripts process files locally. Check your agent's privacy settings before attaching recordings. Listen for missed notes, especially in a full band mix.
 

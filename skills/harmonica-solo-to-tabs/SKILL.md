@@ -8,18 +8,18 @@ license: MIT
 
 Work in the user's language. Answer a key question directly. For a transcription, follow the specific recording, preserve its pitch and split the melody at breaths. For a follow-up practice track, reuse the reviewed tabs and phrase order.
 
+Work in a fresh private directory outside the skill. Set `SKILL` to the absolute folder containing this file. Use uv for the Python scripts and FFmpeg for audio conversion. For a bundled exercise or reviewed tabs, skip to [Write and render](#write-and-render).
+
 ## Listen and measure
 
-Use a fresh private working folder. SKILL is the absolute folder containing this file. Keep recordings, environments and outputs outside it. Use a local file when available. For a video, verify the performer, version and duration. If the host supports computer audio capture, record only the intended playback at normal speed. Preserve volume and mute settings, skip ads and stop playback after the excerpt. If the audio is inaccessible, request a clip.
+Use a local file when available. For a video, verify the performer, version and duration. If the host supports computer audio capture, record only the intended playback at normal speed. Preserve volume and mute settings, skip ads and stop playback after the excerpt. If the audio is inaccessible, request a clip.
 
-Listen a few seconds either side of the requested section. Note where the clip starts in the source. In the following example START and LENGTH are in seconds. Use zero for START on an already trimmed clip.
+Listen a few seconds either side of the requested section. Set `SOURCE` to the local file and `START` and `LENGTH` in seconds. Use zero for `START` on an already trimmed clip.
 
 ```sh
-python3.12 -m venv .venv
-. .venv/bin/activate
-python -m pip install --only-binary=:all: -r "$SKILL/requirements.txt"
 ffmpeg -nostdin -n -ss "$START" -i "$SOURCE" -t "$LENGTH" -map 0:a:0 -ac 1 -ar 16000 -c:a pcm_s16le clip.wav
-python "$SKILL/scripts/peaks.py" clip.wav > peaks.tsv
+uv run --project "$SKILL" --locked --isolated --python 3.12 \
+  python -B "$SKILL/scripts/peaks.py" clip.wav > peaks.tsv
 ```
 
 [peaks.py](scripts/peaks.py) reports partials every 50 ms, relative to the clip. Add the source offset to get video times. Track a fundamental and its moving harmonics together. The loudest peak can be an octave or a fifth above the melody. Compare against the bass, guitar and vocal. Listen slowly to repeated notes and distinguish fresh attacks from echoes.
@@ -52,7 +52,8 @@ Write a local copy of [echo.txt](examples/echo.txt) with one attack per line. Us
 For the bundled exercise run the following. For other music replace the file, harmonica key and estimated source tempo. Set the practice tempo to 60 BPM unless requested otherwise. Use a new output directory.
 
 ```sh
-python "$SKILL/scripts/render.py" "$SKILL/examples/echo.txt" --key A --source-bpm 90 --bpm 60 --out take-01
+uv run --project "$SKILL" --locked --isolated --python 3.12 \
+  python -B "$SKILL/scripts/render.py" "$SKILL/examples/echo.txt" --key A --source-bpm 90 --bpm 60 --out take-01
 cd take-01
 ffmpeg -nostdin -n -i repeat.wav -f ffmetadata -i chapters.txt -map_metadata 1 -map_chapters 1 -c:a libmp3lame -b:a 128k repeat.mp3
 ffmpeg -nostdin -n -i demo.wav -c:a libmp3lame -b:a 128k demo.mp3

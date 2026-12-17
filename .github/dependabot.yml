@@ -7,12 +7,12 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-  - package-ecosystem: pip
+  - package-ecosystem: uv
     directories:
       - /skills/bass-guitar-to-tabs
       - /skills/guitar-solo-to-tabs
       - /skills/harmonica-solo-to-tabs
-      - /skills/piano-performance-to-midi/scripts
+      - /skills/piano-performance-to-midi
     schedule:
       interval: monthly
     groups:
