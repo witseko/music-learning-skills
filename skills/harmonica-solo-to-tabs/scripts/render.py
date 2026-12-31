@@ -1,6 +1,7 @@
 """Produce two MIDI arrangements and two listening tracks from reviewed tabs."""
 
 import argparse
+from collections.abc import Iterator
 from math import ceil
 from pathlib import Path
 import wave
@@ -21,6 +22,27 @@ def bend(note: Note, seconds: np.ndarray) -> np.ndarray:
         return np.full_like(seconds, float(note.depth))
     progress = np.clip(seconds / note.release, 0, 1)
     return note.depth * (1 + np.cos(np.pi * progress)) / 2
+
+
+def note_events(note: Note) -> Iterator[tuple[float, mido.Message]]:
+    """Keep octave reeds together and mute the slap chord before the sustain ends."""
+    times = np.linspace(0, note.release, 1 + ceil(note.release * 50))
+    values = np.rint(-bend(note, times) * 8192 / 3).astype(int)
+    yield note.start, mido.Message("pitchwheel", pitch=int(values[0]))
+    for pitch in note.pitches:
+        yield note.start, mido.Message("note_on", note=pitch, velocity=78)
+    for pitch in note.attack_pitches:
+        yield note.start, mido.Message("note_on", note=pitch, velocity=54)
+    for pitch in note.attack_pitches:
+        yield (
+            note.start + note.slap_duration,
+            mido.Message("note_off", note=pitch, velocity=0),
+        )
+    for time, value in zip(times[1:], values[1:], strict=True):
+        yield note.start + time, mido.Message("pitchwheel", pitch=int(value))
+    for pitch in note.pitches:
+        yield note.end, mido.Message("note_off", note=pitch, velocity=0)
+    yield note.end, mido.Message("pitchwheel", pitch=0)
 
 
 def midi(phrases: list[list[Note]], source: float, bpm: float, path: Path) -> None:
@@ -44,22 +66,16 @@ def midi(phrases: list[list[Note]], source: float, bpm: float, path: Path) -> No
     for index, phrase in enumerate(phrases, 1):
         send(phrase[0].start, mido.MetaMessage("marker", text=f"Phrase {index:02}"))
         for note in phrase:
-            times = np.linspace(0, note.release, 1 + ceil(note.release * 50))
-            values = np.rint(-bend(note, times) * 8192 / 3).astype(int)
-            send(note.start, mido.Message("pitchwheel", pitch=int(values[0])))
-            send(note.start, mido.Message("note_on", note=note.pitch, velocity=78))
-            for time, value in zip(times[1:], values[1:], strict=True):
-                send(note.start + time, mido.Message("pitchwheel", pitch=int(value)))
-            send(note.end, mido.Message("note_off", note=note.pitch, velocity=0))
-            send(note.end, mido.Message("pitchwheel", pitch=0))
+            for time, event in note_events(note):
+                send(time, event)
     with path.open("xb") as stream:
         song.save(file=stream)
 
 
-def sound(note: Note, length: int, scale: float) -> np.ndarray:
+def reed(note: Note, natural: int, length: int, scale: float) -> np.ndarray:
     """Synthesize the reed with continuous bends and a soft attack and release."""
     clock = np.arange(length) / RATE
-    pitch = note.pitch - bend(note, clock / scale)
+    pitch = natural - bend(note, clock / scale)
     frequency = 440 * 2 ** ((pitch - 69) / 12)
     phase = np.cumsum(frequency) * 2 * np.pi / RATE
     tone = (
@@ -69,7 +85,18 @@ def sound(note: Note, length: int, scale: float) -> np.ndarray:
         + 0.09 * np.sin(4 * phase)
     )
     envelope = np.clip(np.minimum(clock / 0.018, (length / RATE - clock) / 0.032), 0, 1)
-    return tone * envelope * 12500 * 2 ** (-max(0, note.pitch - 70) / 18)
+    return tone * envelope * 12500 * 2 ** (-max(0, natural - 70) / 18)
+
+
+def sound(note: Note, length: int, scale: float) -> np.ndarray:
+    """Mix the held reeds with a quieter, short opening chord."""
+    samples = np.zeros(length)
+    for pitch in note.pitches:
+        samples += reed(note, pitch, length, scale) / len(note.pitches)
+    attack = round(note.slap_duration * scale * RATE)
+    for pitch in note.attack_pitches:
+        samples[:attack] += 0.18 * reed(note, pitch, attack, scale)
+    return np.clip(samples, -32768, 32767)
 
 
 def audio(

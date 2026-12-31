@@ -24,28 +24,61 @@ class Note:
     start: float
     end: float
     tab: str
-    pitch: int
+    pitches: tuple[int, ...]
+    attack_pitches: tuple[int, ...]
     depth: int
     release: float
 
     @property
     def label(self) -> str:
-        first = name(self.pitch - self.depth)
-        return first + ">" + name(self.pitch) if self.release else first
+        first = "+".join(name(pitch - self.depth) for pitch in self.pitches)
+        return first + ">" + name(self.pitches[0]) if self.release else first
+
+    @property
+    def slap_duration(self) -> float:
+        """Approximate the opening chord without extending the attack."""
+        return min(0.045, (self.end - self.start) / 3)
+
+
+def reeds(tab: str, root: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """Return sustained pitches and any extra reeds heard before tongue blocking."""
+    match = re.fullmatch(r"([+-])(10|[1-9])(?::(10|[1-9]))?('{0,3})(!?)", tab)
+    if not match:
+        raise ValueError(f"Invalid tab {tab}")
+    direction, first, second, bends, slap = match.groups()
+    low = int(first) - 1
+    high = int(second or first) - 1
+    offsets = OFFSETS[direction]
+    if second and offsets[high] - offsets[low] != 12:
+        raise ValueError(f"Expected an ascending Richter octave in {tab}")
+    if bends and (second or slap or len(bends) > MAX_BEND[direction][low]):
+        raise ValueError(f"Unsupported bend {tab}")
+    holes = (low, high) if second else (low,)
+    sustained = tuple(root + offsets[hole] for hole in holes)
+    if not slap:
+        return sustained, ()
+    # For single notes, model a four-hole mouth opening ending at the target when possible.
+    left = low if second else max(0, high - 3)
+    right = high if second else left + 3
+    extras = tuple(root + offsets[i] for i in range(left, right + 1) if i not in holes)
+    return sustained, extras
 
 
 def parse(line: str, root: int) -> Note:
     """Reject unsupported bends and out-of-range times before synthesis."""
     start, end, tab, *rest = line.split()
-    if not re.fullmatch(r"[+-](10|[1-9])'{0,3}", tab) or len(rest) > 1:
+    if len(rest) > 1:
         raise ValueError(f"Expected start end signed-tab [release], got {line!r}")
-    hole = int(tab[1:].rstrip("'")) - 1
+    pitches, attack_pitches = reeds(tab, root)
     depth = tab.count("'")
-    if depth > MAX_BEND[tab[0]][hole]:
-        raise ValueError(f"Unsupported bend {tab}")
-    pitch = root + OFFSETS[tab[0]][hole]
     note = Note(
-        float(start), float(end), tab, pitch, depth, float(rest[0]) if rest else 0
+        float(start),
+        float(end),
+        tab,
+        pitches,
+        attack_pitches,
+        depth,
+        float(rest[0]) if rest else 0,
     )
     duration = note.end - note.start
     if not (0 <= note.start < note.end <= 86400 and 0.015 <= duration <= 30):

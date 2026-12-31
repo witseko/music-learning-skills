@@ -17,7 +17,12 @@ def header(page: Canvas, key: str) -> None:
         768,
         "+ blow     - draw     ' lower one semitone     > release bend     bars show relative duration",
     )
-    page.drawString(34, 750, "Phrase     Source time            Hole and concert pitch")
+    page.drawString(
+        34,
+        752,
+        "1:4 play outer holes together, block 2 and 3     ! tongue slap (brief chord at the start)",
+    )
+    page.drawString(34, 734, "Phrase     Source time            Hole and concert pitch")
     page.drawRightString(560, 28, f"Page {page.getPageNumber()}")
 
 
@@ -33,7 +38,7 @@ def chart(phrases: list[list[Note]], key: str, path: Path) -> None:
                     if top:
                         page.showPage()
                     header(page, key)
-                    top = 720
+                    top = 704
                 line = phrase[start : start + 7]
                 tenths = round(line[0].start * 10)
                 page.setFont("Helvetica-Bold", 10)
@@ -53,7 +58,7 @@ def draw_note(page: Canvas, note: Note, x: int, y: int) -> None:
     page.setFillColorRGB(
         *((0.0, 0.38, 0.36) if note.tab[0] == "-" else (0.64, 0.24, 0.1))
     )
-    page.setFont("Helvetica-Bold", 14)
+    page.setFont("Helvetica-Bold", 12 if ":" in note.tab else 14)
     page.drawCentredString(x, y, note.tab + (">" if note.release else ""))
     length = min(50, 4 + 20 * (note.end - note.start))
     page.rect(x - length / 2, y - 22, length, 2, stroke=0, fill=1)

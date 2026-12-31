@@ -6,7 +6,7 @@ Turn a recording into music you can practice with Codex or Claude Code.
 | --- | --- |
 | [A&nbsp;bass&nbsp;line](skills/bass-guitar-to-tabs/SKILL.md) | Four-, five- or six-string tabs with slides and muted notes, MIDI, and a slow MP3 with pauses |
 | [A&nbsp;guitar&nbsp;solo](skills/guitar-solo-to-tabs/SKILL.md) | Six-string tabs with bends and slides, MIDI, and a slow MP3 with time to play along |
-| [A&nbsp;harmonica&nbsp;solo](skills/harmonica-solo-to-tabs/SKILL.md) | A suggested harmonica key, tabs with bends, and an MP3 that pauses so I can play each phrase back |
+| [A&nbsp;harmonica&nbsp;solo](skills/harmonica-solo-to-tabs/SKILL.md) | A suggested harmonica key, tabs with bends, octaves and tongue slaps, and an MP3 that pauses so I can play each phrase back |
 | [A&nbsp;piano&nbsp;piece](skills/piano-performance-to-midi/SKILL.md) | Separate left and right hand MIDI tracks, a slow version, and optional sheet music |
 
 ## Install
