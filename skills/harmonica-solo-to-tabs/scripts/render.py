@@ -25,7 +25,7 @@ def bend(note: Note, seconds: np.ndarray) -> np.ndarray:
 
 
 def note_events(note: Note) -> Iterator[tuple[float, mido.Message]]:
-    """Keep octave reeds together and mute the slap chord before the sustain ends."""
+    """Keep paired reeds together and mute the slap chord before the sustain ends."""
     times = np.linspace(0, note.release, 1 + ceil(note.release * 50))
     values = np.rint(-bend(note, times) * 8192 / 3).astype(int)
     yield note.start, mido.Message("pitchwheel", pitch=int(values[0]))
