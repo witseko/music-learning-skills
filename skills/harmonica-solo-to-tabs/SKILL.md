@@ -1,6 +1,6 @@
 ---
 name: harmonica-solo-to-tabs
-description: Identify the likely diatonic harmonica key and position from a recording or video, transcribe a solo into timestamped hole tabs with bends, tongue slaps and split octaves, and make printable PDF tabs, MIDI or a slow listen-and-repeat MP3 with space to play each phrase back.
+description: Identify the likely diatonic harmonica key and position from a recording or video, transcribe a solo into timestamped hole tabs with bends, overblows, adjacent double stops, tongue slaps and split octaves, and make printable PDF tabs, MIDI or a slow listen-and-repeat MP3 with space to play each phrase back.
 license: MIT
 ---
 
@@ -37,7 +37,7 @@ For a standard ten-hole Richter harmonica use these semitone offsets from blow 1
 | Draw bend limit | 1 | 2 | 3 | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
 | Blow bend limit | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 2 |
 
-Prefer a layout that reproduces the direction of slides and repeated figures. Separate a playable recommendation from a confirmed instrument ID. If the player uses alternate tuning, overblows, a chromatic instrument or chords, explain the mismatch. Give concert notes or a clearly labeled single-line adaptation.
+Prefer a layout that reproduces the direction of slides and repeated figures. Separate a playable recommendation from a confirmed instrument ID. On holes 1 through 6, an overblow sounds one semitone above the draw note. Check the surrounding phrase before choosing an overblow when a natural reed gives the same pitch. For alternate tuning, overdraws, chromatic harmonica or unsupported chords, explain the mismatch and give concert notes or a clearly labeled adaptation.
 
 ## Check the attack and the held sound
 
@@ -48,12 +48,17 @@ Review each attack in two passes, especially repeated notes. Loop it at half spe
 
 Keep both holes when the player confirms an octave. If the recording is ambiguous, give the best reading and the alternative at that timestamp. Do not silently drop the lower hole.
 
+For an adjacent double stop, check that two neighboring reeds can sound in the same breath direction. Listen for both pitches moving and ending together. If the second reed enters later, split the line where it joins.
+
 | Tab | Attack | Held sound |
 | --- | --- | --- |
 | `-4` | Clean | Draw 4 |
 | `-4!` | Tongue slap | Draw 4 |
 | `-1:4` | Clean | Draw 1 and 4 together, block 2 and 3 |
 | `-1:4!` | Tongue slap | Draw 1 and 4 together, block 2 and 3 |
+| `+6o` | Overblow | Hole 6, F5 on a G harp |
+| `-67` | Double stop | Draw 6 and 7 together |
+| `+910` | Double stop | Blow 9 and 10 together |
 
 ## Write and render
 
@@ -66,6 +71,8 @@ Write a local copy of [echo.txt](examples/echo.txt) with one attack per line. Us
 ```
 
 Use one line for the entire attack, including the slap. See [the comparison exercise](examples/slaps.txt). The colon joins two same-breath holes exactly 12 semitones apart, including wider splits such as `-3:7`. Append `!` for a slap. Use bends only on plain single notes. If a slapped note also bends, mark the slap in the written explanation and retain the bend in playback. MIDI and audio approximate the slap with a quieter opening chord lasting up to 45 ms at source tempo.
+
+Use lowercase `o` for `+1o` through `+6o`. For adjacent holes, write one breath sign and both numbers in ascending order without a separator. Keep `+10` for hole 10 alone. Overblows and double stops take no bend, release or slap. See the [G harmonica exercise](examples/overblows.txt) for both techniques.
 
 For the bundled exercise run the following. For other music replace the file, harmonica key and estimated source tempo. Set the practice tempo to 60 BPM unless requested otherwise. Use a new output directory.
 

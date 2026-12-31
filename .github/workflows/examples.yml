@@ -32,6 +32,18 @@ jobs:
           test -s build/repeat.wav
           test -s build/practice.mid
           test "$(grep -c '^\[CHAPTER\]' build/chapters.txt)" = 3
+          uv run --locked --isolated python scripts/render.py examples/overblows.txt --key G --source-bpm 90 --out build/overblows
+          uv run --locked --isolated python - <<'PY'
+          import mido
+
+          for name in ("performance", "practice"):
+              song = mido.MidiFile(f"build/overblows/{name}.mid")
+              attacks = [event for event in song if event.type == "note_on"]
+              assert [event.note for event in attacks] == [
+                  69, 70, 71, 73, 74, 76, 77, 78, 76, 76, 78, 78, 79, 83
+              ]
+              assert attacks[10].time == attacks[13].time == 0
+          PY
       - name: Render bass tabs and check open E and low B
         working-directory: skills/bass-guitar-to-tabs
         run: |

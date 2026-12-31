@@ -20,7 +20,7 @@ def header(page: Canvas, key: str) -> None:
     page.drawString(
         34,
         752,
-        "1:4 play outer holes together, block 2 and 3     ! tongue slap (brief chord at the start)",
+        "+6o overblow     -67 draw 6 and 7 together     -1:4 block 2 and 3 for an octave     ! tongue slap",
     )
     page.drawString(34, 734, "Phrase     Source time            Hole and concert pitch")
     page.drawRightString(560, 28, f"Page {page.getPageNumber()}")

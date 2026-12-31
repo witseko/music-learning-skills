@@ -12,6 +12,7 @@
 
 ### Changed
 
+- [Harmonica Solo to Tabs](skills/harmonica-solo-to-tabs/SKILL.md) accepts overblows (`+6o`) and adjacent double stops (`-67`, `+910`) in tab files and renders them in PDF, MIDI and audio.
 - [Harmonica Solo to Tabs](skills/harmonica-solo-to-tabs/SKILL.md) now distinguishes tongue slaps from clean attacks and preserves both holes of split octaves in printable tabs, MIDI and practice audio.
 
 - Each skill now uses uv and a separate lockfile. Piano practice and sheet music work without installing ONNX Runtime or SciPy.

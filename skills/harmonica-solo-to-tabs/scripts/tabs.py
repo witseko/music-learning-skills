@@ -42,6 +42,26 @@ class Note:
 
 def reeds(tab: str, root: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
     """Return sustained pitches and any extra reeds heard before tongue blocking."""
+    overblow = re.fullmatch(r"\+([1-6])o", tab)
+    if overblow:
+        hole = int(overblow[1]) - 1
+        return (root + OFFSETS["-"][hole] + 1,), ()
+
+    pair = re.fullmatch(r"([+-])([1-9])(10|[1-9])", tab)
+    if pair:
+        direction, first, second = pair.groups()
+        low = int(first) - 1
+        high = int(second) - 1
+        if high != low + 1:
+            raise ValueError(f"Expected adjacent holes in ascending order in {tab}")
+        offsets = OFFSETS[direction]
+        return (root + offsets[low], root + offsets[high]), ()
+
+    return single_or_octave(tab, root)
+
+
+def single_or_octave(tab: str, root: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """Read single holes and split octaves with optional attack effects."""
     match = re.fullmatch(r"([+-])(10|[1-9])(?::(10|[1-9]))?('{0,3})(!?)", tab)
     if not match:
         raise ValueError(f"Invalid tab {tab}")
