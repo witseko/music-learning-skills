@@ -12,6 +12,8 @@
 
 ### Changed
 
+- [Harmonica Solo to Tabs](skills/harmonica-solo-to-tabs/SKILL.md) now distinguishes tongue slaps from clean attacks and preserves both holes of split octaves in printable tabs, MIDI and practice audio.
+
 - Each skill now uses uv and a separate lockfile. Piano practice and sheet music work without installing ONNX Runtime or SciPy.
 - The piano transcription script disables ONNX Runtime telemetry before loading the model.
 

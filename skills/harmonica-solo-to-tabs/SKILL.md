@@ -1,6 +1,6 @@
 ---
 name: harmonica-solo-to-tabs
-description: Identify the likely diatonic harmonica key and position from a recording or video, transcribe a solo into timestamped hole tabs with bends, and make printable PDF tabs, MIDI or a slow listen-and-repeat MP3 with space to play each phrase back.
+description: Identify the likely diatonic harmonica key and position from a recording or video, transcribe a solo into timestamped hole tabs with bends, tongue slaps and split octaves, and make printable PDF tabs, MIDI or a slow listen-and-repeat MP3 with space to play each phrase back.
 license: MIT
 ---
 
@@ -39,6 +39,22 @@ For a standard ten-hole Richter harmonica use these semitone offsets from blow 1
 
 Prefer a layout that reproduces the direction of slides and repeated figures. Separate a playable recommendation from a confirmed instrument ID. If the player uses alternate tuning, overblows, a chromatic instrument or chords, explain the mismatch. Give concert notes or a clearly labeled single-line adaptation.
 
+## Check the attack and the held sound
+
+Review each attack in two passes, especially repeated notes. Loop it at half speed with pitch preserved. The 100 ms analysis window in peaks.py can hide a short tongue slap.
+
+1. Listen past the attack. For each plausible octave, check both holes against the table. On a C harp, draw 1 and 4 give D4 and D5. Listen for the lower reed continuing under the upper one, with matching breath changes and a shared cutoff. Compare nearby single notes. A strong second harmonic alone cannot prove two reeds. Check for bass accompaniment too.
+2. Listen to the start. A tongue slap opens with a brief chord. The tongue then blocks the extra holes while the target keeps sounding. Check for neighboring reed pitches that disappear early. A sharp accent alone is weak evidence. A clean octave can start without a slap.
+
+Keep both holes when the player confirms an octave. If the recording is ambiguous, give the best reading and the alternative at that timestamp. Do not silently drop the lower hole.
+
+| Tab | Attack | Held sound |
+| --- | --- | --- |
+| `-4` | Clean | Draw 4 |
+| `-4!` | Tongue slap | Draw 4 |
+| `-1:4` | Clean | Draw 1 and 4 together, block 2 and 3 |
+| `-1:4!` | Tongue slap | Draw 1 and 4 together, block 2 and 3 |
+
 ## Write and render
 
 Write a local copy of [echo.txt](examples/echo.txt) with one attack per line. Use source seconds for start and end, a signed hole and optional bend release duration in seconds. Each apostrophe lowers the pitch one semitone. A positive duration releases the bend to the natural reed pitch within the same breath. Omit it to hold the bend. Separate phrases by a blank line. Keep rests as gaps.
@@ -48,6 +64,8 @@ Write a local copy of [echo.txt](examples/echo.txt) with one attack per line. Us
 1.00 1.50 -4
 1.50 2.50 +5
 ```
+
+Use one line for the entire attack, including the slap. See [the comparison exercise](examples/slaps.txt). The colon joins two same-breath holes exactly 12 semitones apart, including wider splits such as `-3:7`. Append `!` for a slap. Use bends only on plain single notes. If a slapped note also bends, mark the slap in the written explanation and retain the bend in playback. MIDI and audio approximate the slap with a quieter opening chord lasting up to 45 ms at source tempo.
 
 For the bundled exercise run the following. For other music replace the file, harmonica key and estimated source tempo. Set the practice tempo to 60 BPM unless requested otherwise. Use a new output directory.
 
